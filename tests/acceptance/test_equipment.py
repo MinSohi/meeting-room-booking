@@ -1,5 +1,7 @@
 from uuid import uuid4
+
 import pytest
+
 from ..conftest import idem, slot
 
 pytestmark = pytest.mark.asyncio

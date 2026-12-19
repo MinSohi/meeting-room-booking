@@ -35,10 +35,7 @@ async def test_concurrent_identical_bookings_only_one_wins(alice, booking_payloa
     только если непересечение гарантировано ограничением уровня базы данных.
     """
     responses = await asyncio.gather(
-        *[
-            alice.post("/bookings", json=booking_payload, headers=idem())
-            for _ in range(5)
-        ]
+        *[alice.post("/bookings", json=booking_payload, headers=idem()) for _ in range(5)]
     )
     codes = [r.status_code for r in responses]
 
@@ -101,9 +98,7 @@ async def test_repeat_with_same_key_returns_original_result(alice, booking_paylo
         "Повтор с тем же ключом должен вернуть ту же бронь, а не создать новую"
     )
 
-    listing = await alice.get(
-        "/bookings", params={"resource_id": booking_payload["resource_id"]}
-    )
+    listing = await alice.get("/bookings", params={"resource_id": booking_payload["resource_id"]})
     assert listing.json()["pagination"]["total"] == 1, (
         "После повтора в системе должна быть одна бронь"
     )

@@ -1,13 +1,16 @@
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models import Resource, Equipment
+
+from app.models import Equipment, Resource
 
 
 async def get(session: AsyncSession, resource_id: int):
     return await session.get(Resource, resource_id)
 
 
-async def list_page(session: AsyncSession, limit: int, offset: int, is_active=None, equipment_ids=None):
+async def list_page(
+    session: AsyncSession, limit: int, offset: int, is_active=None, equipment_ids=None
+):
     stmt = select(Resource)
     count_stmt = select(func.count()).select_from(Resource)
     if is_active is not None:

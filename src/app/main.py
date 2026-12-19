@@ -1,15 +1,16 @@
 import asyncio
 from contextlib import asynccontextmanager
+from pathlib import Path
 from uuid import uuid4
+
 import httpx
 import yaml
-from pathlib import Path
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+
 from app.config import settings
 from app.database import engine
 from app.error_handlers import install_error_handlers
-from app.routers import auth, resources, bookings, equipment
+from app.routers import auth, bookings, equipment, resources
 from app.services.calendar import CalendarService
 from app.services.scheduler import expiration_worker
 
@@ -38,7 +39,10 @@ install_error_handlers(app)
 @app.get("/openapi.yaml", include_in_schema=False)
 async def openapi_yaml():
     from fastapi.responses import FileResponse
-    return FileResponse(Path(__file__).resolve().parents[2] / "openapi.yaml", media_type="application/yaml")
+
+    return FileResponse(
+        Path(__file__).resolve().parents[2] / "openapi.yaml", media_type="application/yaml"
+    )
 
 
 def custom_openapi():

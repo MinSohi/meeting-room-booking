@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.exceptions import DomainError
 from app.models import Resource
 from app.repositories import resources
@@ -15,7 +16,8 @@ async def create_resource(session: AsyncSession, data):
 
 async def get_resource(session, resource_id):
     item = await resources.get(session, resource_id)
-    if item is None: raise DomainError("NOT_FOUND", "Переговорка не найдена", 404)
+    if item is None:
+        raise DomainError("NOT_FOUND", "Переговорка не найдена", 404)
     return item
 
 

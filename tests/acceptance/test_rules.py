@@ -36,9 +36,7 @@ async def test_booking_in_the_past_is_rejected(alice, resource):
 
 
 async def test_booking_shorter_than_minimum_is_rejected(alice, resource):
-    response = await alice.post(
-        "/bookings", json=slot(resource["id"], minutes=10), headers=idem()
-    )
+    response = await alice.post("/bookings", json=slot(resource["id"], minutes=10), headers=idem())
     assert response.status_code == 422
     assert_error_shape(response.json())
 
@@ -84,9 +82,7 @@ async def test_booking_on_non_working_day_is_rejected(alice, resource):
     while day.weekday() != 5:
         day += timedelta(days=1)
 
-    response = await alice.post(
-        "/bookings", json=slot(resource["id"], day=day), headers=idem()
-    )
+    response = await alice.post("/bookings", json=slot(resource["id"], day=day), headers=idem())
     assert response.status_code == 422
     assert_error_shape(response.json(), "NON_WORKING_DAY")
 
@@ -97,9 +93,7 @@ async def test_booking_on_non_working_day_is_rejected(alice, resource):
 
 
 async def test_booking_inactive_resource_is_conflict(alice, inactive_resource):
-    response = await alice.post(
-        "/bookings", json=slot(inactive_resource["id"]), headers=idem()
-    )
+    response = await alice.post("/bookings", json=slot(inactive_resource["id"]), headers=idem())
     assert response.status_code == 409
     assert_error_shape(response.json(), "RESOURCE_INACTIVE")
 
@@ -111,9 +105,7 @@ async def test_active_bookings_limit(alice, resource):
         )
         assert response.status_code == 201, response.text
 
-    sixth = await alice.post(
-        "/bookings", json=slot(resource["id"], hour=14), headers=idem()
-    )
+    sixth = await alice.post("/bookings", json=slot(resource["id"], hour=14), headers=idem())
     assert sixth.status_code == 409
     assert_error_shape(sixth.json(), "BOOKING_LIMIT_REACHED")
 
@@ -155,7 +147,10 @@ async def test_adjacent_bookings_do_not_conflict(alice, resource):
 
 
 async def test_same_time_different_resources_allowed(admin, alice, resource):
-    created = await admin.post("/resources", json={"name": "Second", "capacity": 3})
+    created = await admin.post(
+        "/resources",
+        json={"name": "Second", "capacity": 3},
+    )
     assert created.status_code == 201
     second_id = created.json()["id"]
 
@@ -198,9 +193,7 @@ async def test_double_cancel_is_conflict(alice, booking_payload):
     await alice.post(f"/bookings/{booking_id}/cancel")
     second = await alice.post(f"/bookings/{booking_id}/cancel")
 
-    assert second.status_code == 409, (
-        "Повторная отмена — конфликт состояния, а не успех и не 422"
-    )
+    assert second.status_code == 409, "Повторная отмена — конфликт состояния, а не успех и не 422"
     assert_error_shape(second.json())
 
 

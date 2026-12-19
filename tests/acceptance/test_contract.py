@@ -7,8 +7,6 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
-
 import pytest
 
 from ..conftest import assert_error_shape, idem, slot
@@ -86,8 +84,15 @@ async def test_booking_response_has_no_extra_fields(alice, booking_payload):
     assert response.status_code == 201
 
     allowed = {
-        "id", "resource_id", "user_id", "starts_at", "ends_at",
-        "status", "comment", "created_at", "calendar_data_stale",
+        "id",
+        "resource_id",
+        "user_id",
+        "starts_at",
+        "ends_at",
+        "status",
+        "comment",
+        "created_at",
+        "calendar_data_stale",
     }
     extra = set(response.json()) - allowed
     assert not extra, (
@@ -143,9 +148,7 @@ async def test_pagination_shape_and_limit_cap(alice, resource):
 
 
 async def test_limit_above_maximum_is_capped_not_rejected(alice, resource):
-    response = await alice.get(
-        "/bookings", params={"resource_id": resource["id"], "limit": 99999}
-    )
+    response = await alice.get("/bookings", params={"resource_id": resource["id"], "limit": 99999})
     assert response.status_code == 200, (
         "limit больше максимума приводится к максимуму, а не роняет запрос"
     )
@@ -171,9 +174,7 @@ async def test_status_filter_works(alice, booking_payload):
     assert created.status_code == 201
     resource_id = booking_payload["resource_id"]
 
-    pending = await alice.get(
-        "/bookings", params={"resource_id": resource_id, "status": "pending"}
-    )
+    pending = await alice.get("/bookings", params={"resource_id": resource_id, "status": "pending"})
     assert pending.json()["pagination"]["total"] == 1
 
     cancelled = await alice.get(
@@ -214,9 +215,7 @@ async def test_missing_required_field_is_422(alice, resource):
 
 
 async def test_booking_on_missing_resource_is_404(alice):
-    response = await alice.post(
-        "/bookings", json=slot(99999999), headers=idem()
-    )
+    response = await alice.post("/bookings", json=slot(99999999), headers=idem())
     assert response.status_code == 404
     assert_error_shape(response.json(), "NOT_FOUND")
 
@@ -226,7 +225,7 @@ async def test_error_body_leaks_nothing(alice):
     response = await alice.get("/bookings/99999999")
     text = response.text.lower()
 
-    for leak in ("traceback", "sqlalchemy", "psycopg", "asyncpg", "select ", "file \""):
+    for leak in ("traceback", "sqlalchemy", "psycopg", "asyncpg", "select ", 'file "'):
         assert leak not in text, (
             f"В теле ошибки утечка внутренностей: {leak!r}. "
             "Клиент не должен видеть stack trace, SQL и имена таблиц."

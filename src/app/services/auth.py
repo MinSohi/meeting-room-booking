@@ -1,7 +1,9 @@
-from datetime import datetime, timedelta, timezone
 import hashlib
 import secrets
+from datetime import datetime, timedelta, timezone
+
 import jwt
+
 from app.config import settings
 from app.exceptions import DomainError
 from app.repositories import users
@@ -28,7 +30,16 @@ def verify_password(password: str, encoded: str) -> bool:
 
 def create_token(user):
     now = datetime.now(timezone.utc)
-    return jwt.encode({"sub": str(user.id), "role": user.role, "iat": now, "exp": now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)}, settings.SECRET_KEY, algorithm="HS256")
+    return jwt.encode(
+        {
+            "sub": str(user.id),
+            "role": user.role,
+            "iat": now,
+            "exp": now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        },
+        settings.SECRET_KEY,
+        algorithm="HS256",
+    )
 
 
 async def authenticate(session, username: str, password: str):

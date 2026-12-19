@@ -10,10 +10,11 @@
     CALENDAR_STUB_URL=http://localhost:9000 \
     pytest tests/acceptance -v
 """
+
 from __future__ import annotations
 
-import subprocess
 import os
+import subprocess
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
 from uuid import uuid4
@@ -34,18 +35,29 @@ USERS = {
 
 MSK = timezone(timedelta(hours=3))
 
+
 @pytest.fixture(autouse=True)
 def reset_booking_state():
     subprocess.run(
         [
-            "docker", "compose", "exec", "-T",
-            "db", "psql", "-U", "postgres", "-d", "booking",
-            "-c", "TRUNCATE TABLE idempotency_keys, bookings RESTART IDENTITY;",
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "db",
+            "psql",
+            "-U",
+            "postgres",
+            "-d",
+            "booking",
+            "-c",
+            """ TRUNCATE TABLE idempotency_keys, bookings,resources RESTART IDENTITY CASCADE; """,
         ],
         check=True,
         capture_output=True,
         text=True,
     )
+
 
 # --------------------------------------------------------------------------
 # HTTP-клиенты
@@ -120,8 +132,7 @@ async def resource(admin: httpx.AsyncClient) -> dict[str, Any]:
         json={"name": f"Room-{uuid4().hex[:8]}", "capacity": 6},
     )
     assert response.status_code == 201, (
-        f"POST /resources вернул {response.status_code}, ожидался 201. "
-        f"Тело: {response.text[:300]}"
+        f"POST /resources вернул {response.status_code}, ожидался 201. Тело: {response.text[:300]}"
     )
     return response.json()
 

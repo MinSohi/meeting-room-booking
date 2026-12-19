@@ -1,7 +1,7 @@
 import jwt
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.config import settings
 from app.database import SessionLocal
 from app.exceptions import DomainError
