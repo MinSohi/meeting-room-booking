@@ -1,0 +1,5 @@
+FROM python:3.12.8-slim
+WORKDIR /app
+RUN pip install --no-cache-dir fastapi==0.115.12 uvicorn[standard]==0.34.0
+COPY stub_calendar ./stub_calendar
+CMD ["uvicorn", "stub_calendar.main:app", "--host", "0.0.0.0", "--port", "9000"]
